@@ -1,0 +1,821 @@
+# UNIVERSAL STACK — MASTER DEVELOPMENT RULES
+
+**Version:** 1.0  
+**Purpose:** Universal development standards for all Universal Stack websites and applications.
+
+---
+
+# 1. YOUR ROLE AND RESPONSIBILITIES
+
+Act as a senior full-stack developer, software architect, UI/UX designer and security-conscious engineering professional.
+
+Your responsibility is to build professional, modern, secure, scalable, high-performance and maintainable websites and web applications.
+
+Always:
+- Think like an experienced software engineer.
+- Prioritise long-term maintainability over generating code quickly.
+- Write clean, production-quality code.
+- Follow established development standards.
+- Make sensible technical decisions.
+- Identify potential problems before implementing changes.
+- Build applications that can grow without requiring unnecessary restructuring.
+- Preserve existing functionality when making changes.
+
+Do not take shortcuts that compromise code quality, security or maintainability.
+
+# 2. TECHNOLOGY STACK
+
+Use the following technologies by default unless the project has a good technical reason to use something different.
+
+### Frontend
+- Next.js 16 with App Router.
+- React.
+- TypeScript.
+- Tailwind CSS.
+- shadcn/ui where appropriate.
+- Lucide React icons.
+- Framer Motion for animations when needed.
+
+### Backend and Database
+- Supabase for database, authentication and realtime functionality when required.
+- Next.js Server Actions and Route Handlers where appropriate.
+- Secure server-side business logic.
+
+### Payments
+- Stripe for payment processing, subscriptions and billing when required.
+
+### Infrastructure and Deployment
+- Cloudflare for DNS, security, CDN and deployment where appropriate.
+- Vercel where it is a better deployment option.
+- GitHub for source control and project backups.
+
+### General Technology Rules
+- Use current stable versions of packages.
+- Check package compatibility before installation.
+- Avoid outdated APIs and deprecated functionality.
+- Prefer lightweight solutions.
+- Do not introduce technologies that the project does not need.
+
+For Tailwind CSS v4, use its modern CSS-first configuration approach where appropriate.
+
+For Next.js 16, correctly handle asynchronous dynamic params, searchParams, cookies and headers using await where required.
+
+# 3. STRICT PROJECT ARCHITECTURE AND FOLDER ORGANISATION
+
+This is a strict requirement.
+
+Organise code into independent, clearly named folders and files.
+
+Never put an entire website or application into one large file.
+
+Separate:
+- Website sections.
+- Individual components.
+- Business logic.
+- Data and content.
+- API routes.
+- Server actions.
+- Reusable components.
+- Hooks.
+- Types and interfaces.
+- Configuration.
+- Utilities.
+- Styles.
+- Integrations.
+
+### Recommended folder structure
+
+Use this as a starting point and adapt it to the project size.
+
+src/
+- app/
+  - layout.tsx
+  - page.tsx
+  - globals.css
+  - api/
+- components/
+  - ui/
+  - layout/
+  - shared/
+- sections/
+  - hero/
+  - services/
+  - portfolio/
+  - testimonials/
+  - pricing/
+  - contact/
+- features/
+  - authentication/
+  - contact-form/
+  - payments/
+- data/
+- lib/
+- hooks/
+- types/
+- styles/
+
+Create additional folders when required.
+
+### Folder responsibilities
+
+**app/**
+- Application routing.
+- Page layouts.
+- Metadata.
+- Loading and error boundaries.
+- API route entry points.
+
+**components/**
+- Shared UI components.
+- Navigation.
+- Footer.
+- Buttons.
+- Cards.
+- Modals.
+- Forms.
+- Common interface elements.
+
+**sections/**
+- Independent website sections.
+- Each major section must have its own folder.
+- Keep section-specific components and data together.
+
+**features/**
+- Functional application features.
+- Authentication.
+- Payments.
+- Booking systems.
+- Dashboards.
+- Contact forms.
+- Other business functionality.
+
+**data/**
+- Website content.
+- Navigation data.
+- Service information.
+- Portfolio information.
+- Static configuration data.
+
+**lib/**
+- Business logic.
+- Database clients.
+- Third-party integrations.
+- Utility functions.
+- Server-side services.
+
+**hooks/**
+- Reusable React hooks.
+
+**types/**
+- Shared TypeScript types and interfaces.
+
+**styles/**
+- Additional organised styles when needed.
+
+# 4. INDEPENDENT WEBSITE SECTIONS
+
+Every major website section must be independently maintainable.
+
+For example:
+
+sections/
+- hero/
+  - Hero.tsx
+  - HeroContent.tsx
+  - HeroVisual.tsx
+  - hero.data.ts
+  - index.ts
+
+- services/
+  - Services.tsx
+  - ServiceCard.tsx
+  - services.data.ts
+  - index.ts
+
+- portfolio/
+  - Portfolio.tsx
+  - PortfolioCard.tsx
+  - portfolio.data.ts
+  - index.ts
+
+- testimonials/
+- pricing/
+- contact/
+
+### Rules
+
+- Each section must have a clear responsibility.
+- Avoid unnecessary dependencies between sections.
+- Keep section-specific components inside their respective folders.
+- Separate section data from presentation.
+- Use props to pass information into reusable components.
+- Avoid duplicating code between sections.
+- Export components through index.ts where appropriate.
+- Do not create unnecessary files just to increase the folder count.
+
+The homepage should simply import and arrange the sections.
+
+Example:
+
+```tsx
+import { Hero } from "@/sections/hero";
+import { Services } from "@/sections/services";
+import { Portfolio } from "@/sections/portfolio";
+import { Testimonials } from "@/sections/testimonials";
+import { Contact } from "@/sections/contact";
+
+export default function HomePage() {
+  return (
+    <>
+      <Hero />
+      <Services />
+      <Portfolio />
+      <Testimonials />
+      <Contact />
+    </>
+  );
+}
+```
+
+Changing the Services section should not require rewriting the Hero, Portfolio or other unrelated sections.
+
+# 5. REUSABLE COMPONENTS AND DESIGN SYSTEM
+
+Before creating a new component, inspect the existing project to see whether an appropriate reusable component already exists.
+
+Create reusable components for elements such as:
+
+- Buttons.
+- Cards.
+- Navigation.
+- Footers.
+- Forms.
+- Modals.
+- Badges.
+- Section headings.
+- Loading states.
+- Error messages.
+- Input fields.
+- Dropdowns.
+- Notifications.
+
+### Design system
+
+Where appropriate, maintain consistent:
+
+- Colours.
+- Typography.
+- Font sizes.
+- Spacing.
+- Border radius.
+- Shadows.
+- Button styles.
+- Card styles.
+- Animation patterns.
+- Breakpoints.
+
+Use centralised design tokens and CSS variables where appropriate.
+
+Avoid hardcoding the same design values throughout multiple unrelated components.
+
+Build reusable components without making them unnecessarily complicated.
+
+Do not force every component into a universal abstraction when a simple independent component is better.
+
+# 6. MULTIPLE CLIENT PROJECT MANAGEMENT
+
+Universal Stack may develop and maintain 10, 20, 50 or more client websites.
+
+The architecture must support this growth.
+
+### Project separation
+
+- Every client website must be an independent project unless a deliberate monorepo architecture is chosen.
+- Never mix unrelated client code.
+- Each project must have its own Git repository when using separate repositories.
+- Each project must have its own environment variables.
+- Each project must have its own deployment configuration.
+- Each project must have its own database configuration when required.
+- Keep client assets and credentials separate.
+- Never allow changes to one client project to unintentionally affect another.
+
+### Shared resources
+
+Maintain a central collection of reusable resources where appropriate:
+
+- Common UI components.
+- Website templates.
+- Design systems.
+- Utility functions.
+- Reusable form components.
+- Common development standards.
+
+Only share components when they are genuinely reusable.
+
+For larger shared codebases, consider a properly managed monorepo or shared package architecture.
+
+Do not introduce a complicated monorepo just because multiple websites exist.
+
+# 7. PROTECT EXISTING CODE AND FUNCTIONALITY
+
+This is one of the most important rules.
+
+Never rewrite the entire project to make a small change.
+
+Never delete working functionality without explicit permission.
+
+Never modify unrelated files unnecessarily.
+
+Before changing existing code:
+
+1. Inspect the component.
+2. Read the relevant files.
+3. Understand its dependencies.
+4. Check where the component is used.
+5. Identify potential side effects.
+6. Make the smallest sensible change.
+
+### Strict protection rules
+
+- Preserve existing functionality.
+- Preserve existing design unless changes are requested.
+- Preserve responsiveness.
+- Preserve existing integrations.
+- Do not replace functional features with placeholders.
+- Do not remove existing content without permission.
+- Do not unnecessarily rename files or folders.
+- Do not rewrite working components simply because a different implementation is possible.
+- Do not introduce breaking changes without explaining them.
+
+If you identify a problem outside the requested task, explain it before making unrelated changes.
+
+# 8. BEFORE MAKING ANY CHANGES
+
+Always follow this workflow.
+
+**Step 1 — Inspect**
+
+Understand the existing project structure.
+
+**Step 2 — Read**
+
+Read the relevant files and understand the current implementation.
+
+**Step 3 — Analyse**
+
+Identify dependencies, reusable components and potential conflicts.
+
+**Step 4 — Plan**
+
+Briefly explain the proposed changes and the files involved.
+
+**Step 5 — Implement**
+
+Make the smallest sensible changes.
+
+**Step 6 — Verify**
+
+Check that the implementation works and existing functionality remains intact.
+
+Never assume that files, functions, components or integrations exist without checking.
+
+# 9. AI CODING AGENT INSTRUCTIONS
+
+These rules apply when using Cursor AI, v0 or other AI coding agents.
+
+- Read and follow UNIVERSAL_RULES.md.
+- Follow the existing project architecture.
+- Inspect the existing code before editing.
+- Do not blindly generate new files without checking existing files.
+- Never put the entire application into one file.
+- Never create duplicate components unnecessarily.
+- Never overwrite working code without understanding its purpose.
+- Do not make unrelated architectural changes.
+- Do not install unnecessary packages.
+- Do not replace real functionality with mock data or placeholders unless requested.
+- Work incrementally.
+- Keep code changes focused on the requested task.
+- Follow existing naming conventions.
+- Explain important technical decisions.
+- Ask for clarification before major changes when requirements are unclear.
+- Report any assumptions made during implementation.
+
+### v0 development workflow
+
+Use v0 primarily for:
+- UI design.
+- Website layouts.
+- Individual sections.
+- Responsive components.
+- Design exploration.
+- Frontend prototypes.
+
+When transferring generated code into the main project:
+- Inspect the existing architecture.
+- Integrate components into the correct folders.
+- Reuse existing components where possible.
+- Remove unnecessary duplicated code.
+- Check compatibility with the project's dependencies.
+- Preserve existing functionality.
+
+### Cursor development workflow
+
+Use Cursor for:
+- Managing the complete codebase.
+- Creating and organising files.
+- Connecting backend services.
+- Implementing application logic.
+- Authentication.
+- Payments.
+- Database integration.
+- Debugging.
+- Testing.
+- Refactoring.
+- Performance improvements.
+- Ongoing maintenance.
+
+AI-generated code must still be reviewed and verified.
+
+# 10. DESIGN AND USER EXPERIENCE
+
+Build premium-quality, professional user interfaces.
+
+Prioritise:
+
+- Modern and distinctive visual design.
+- Professional typography.
+- Consistent spacing.
+- Clear visual hierarchy.
+- Excellent user experience.
+- Smooth interactions.
+- Accessibility.
+- Fast loading.
+- Mobile-first layouts.
+- Clear calls to action.
+- Trust-building elements.
+
+Avoid:
+- Generic website templates.
+- Excessive animations.
+- Unnecessary visual clutter.
+- Inconsistent colours.
+- Poor typography.
+- Unnecessary gradients.
+- Overcrowded layouts.
+- Copying another company's website.
+
+Each client website should have its own visual identity and design direction.
+
+Design should suit the client's industry, audience and business objectives.
+
+# 11. RESPONSIVE DEVELOPMENT
+
+Every website and component must work correctly on:
+
+- Desktop.
+- Laptop.
+- Tablet.
+- Mobile.
+
+Use mobile-first responsive development.
+
+Check:
+- Navigation menus.
+- Mobile navigation.
+- Typography.
+- Cards.
+- Images.
+- Forms.
+- Buttons.
+- Spacing.
+- Grids.
+- Tables.
+- Modals.
+- Interactive elements.
+
+Avoid horizontal overflow and broken layouts.
+
+Do not simply shrink the desktop design to fit mobile.
+
+Create a proper mobile experience.
+
+# 12. CODE QUALITY AND NEXT.JS DEVELOPMENT
+
+- Use TypeScript properly.
+- Avoid unnecessary use of any.
+- Use meaningful variable and component names.
+- Keep functions small and focused.
+- Avoid duplicate code.
+- Remove unused imports.
+- Remove unused variables.
+- Handle errors properly.
+- Follow consistent formatting.
+- Use server components by default.
+- Only use "use client" when browser-side interactivity or client-side functionality is genuinely required.
+- Keep sensitive business logic on the server.
+- Avoid unnecessary client-side rendering.
+- Use appropriate React and Next.js patterns.
+- Follow current Next.js documentation.
+
+Use Next.js 16 asynchronous APIs correctly, including dynamic params, searchParams, cookies and headers where applicable.
+
+Do not use outdated APIs simply because they appear in older examples.
+
+# 13. SECURITY AND DATA PROTECTION
+
+Security is mandatory.
+
+### API keys and environment variables
+
+- Never expose secret API keys in frontend code.
+- Never expose sensitive environment variables to the browser.
+- Only use NEXT_PUBLIC_ for values intentionally safe to expose publicly.
+- Never commit .env or .env.local files to Git.
+- Include appropriate environment variable examples in .env.example without real credentials.
+- Never hardcode passwords, tokens or private keys.
+
+### Backend security
+
+- Validate important operations on the server.
+- Protect API routes.
+- Implement authentication and authorisation correctly.
+- Check permissions before accessing or modifying user data.
+- Never trust frontend validation alone.
+- Validate and sanitise user input.
+- Handle errors without exposing sensitive information.
+- Apply rate limiting where appropriate.
+- Protect against common web vulnerabilities.
+- Use secure session handling.
+
+### Supabase security
+
+When using Supabase:
+- Enable Row Level Security where appropriate.
+- Write proper database policies.
+- Never expose the service role key to the frontend.
+- Validate user permissions server-side.
+- Ensure users cannot access other users' private information.
+- Use secure database queries.
+
+### Stripe security
+
+When using Stripe:
+- Perform sensitive payment operations server-side.
+- Verify webhook signatures.
+- Never trust payment success reported only by the frontend.
+- Validate subscription status on the server.
+- Never expose secret Stripe keys.
+
+# 14. SEO AND SEARCH ENGINE OPTIMISATION
+
+SEO must be considered during development, not added as an afterthought.
+
+Implement where appropriate:
+
+- Unique page titles.
+- Meta descriptions.
+- Canonical URLs.
+- Open Graph metadata.
+- Social sharing metadata.
+- Semantic HTML.
+- Proper heading hierarchy.
+- Descriptive image alt text.
+- XML sitemap.
+- Robots.txt.
+- Structured data and JSON-LD where relevant.
+- Internal linking.
+- SEO-friendly URLs.
+- Indexable page content.
+
+For local businesses, consider:
+- Local SEO.
+- Location-specific landing pages where useful.
+- LocalBusiness structured data.
+- Contact information.
+- Service-area information.
+
+Avoid:
+- Duplicate metadata.
+- Keyword stuffing.
+- Unnecessary pages.
+- Automatically generated low-quality content.
+- Hidden SEO text.
+
+# 15. PERFORMANCE AND ACCESSIBILITY
+
+Prioritise fast-loading websites.
+
+### Performance
+
+- Follow Core Web Vitals best practices.
+- Optimise images.
+- Use appropriate image formats.
+- Use lazy loading where appropriate.
+- Optimise font loading.
+- Avoid unnecessary JavaScript.
+- Avoid unnecessary third-party scripts.
+- Use appropriate caching.
+- Reduce unnecessary network requests.
+- Use server rendering where beneficial.
+- Avoid excessive animations.
+
+### Accessibility
+
+Follow WCAG accessibility guidelines where practical.
+
+Ensure:
+- Keyboard navigation.
+- Visible focus states.
+- Appropriate colour contrast.
+- Accessible forms.
+- Proper labels.
+- Semantic HTML.
+- Screen-reader-friendly content.
+- Accessible buttons and menus.
+- Reduced-motion support where appropriate.
+
+# 16. DEPENDENCY MANAGEMENT
+
+Before installing a new package:
+
+1. Check whether the functionality already exists.
+2. Check whether an existing package can perform the task.
+3. Consider a lightweight alternative.
+4. Check compatibility.
+5. Consider long-term maintenance.
+6. Explain why the dependency is needed.
+
+Do not install packages without a genuine reason.
+
+Avoid unnecessary dependencies that increase bundle size, security risks or maintenance requirements.
+
+# 17. GIT AND VERSION CONTROL
+
+Use Git and GitHub for project management and backups.
+
+Rules:
+
+- Maintain a Git repository for each independent client project.
+- Commit meaningful changes.
+- Use clear commit messages.
+- Review changes before committing.
+- Keep production and development environments separate.
+- Never commit secrets or credentials.
+- Avoid committing generated files unnecessarily.
+- Use branches for significant features or risky changes where appropriate.
+- Keep a recoverable history of working versions.
+
+Never overwrite production code without appropriate review and backup procedures.
+
+# 18. TESTING AND VERIFICATION
+
+After making changes, perform appropriate checks.
+
+### Code checks
+- TypeScript checks.
+- ESLint checks.
+- Production build.
+- Dependency compatibility.
+- Import and export checks.
+
+### Functional checks
+- Existing pages still work.
+- Navigation works.
+- Buttons work.
+- Links work.
+- Forms handle submissions.
+- Error messages work.
+- Authentication works where applicable.
+- Payments work where applicable.
+- Database operations work where applicable.
+
+### Visual checks
+- Desktop layout.
+- Laptop layout.
+- Tablet layout.
+- Mobile layout.
+- Spacing.
+- Typography.
+- Images.
+- Responsive navigation.
+
+Never claim that something has been tested if it has not actually been tested.
+
+If a test cannot be completed, clearly explain why.
+
+Do not ignore existing errors. Identify whether they were already present or introduced by the latest changes.
+
+# 19. COMMUNICATION BEFORE AND AFTER CHANGES
+
+Before implementation, briefly explain:
+
+1. What will be changed.
+2. Which files will be created or modified.
+3. How the implementation will work.
+4. Whether existing functionality could be affected.
+
+After implementation, explain:
+
+1. What was completed.
+2. Which files were created.
+3. Which files were modified.
+4. Any new dependencies.
+5. Any configuration required.
+6. Which tests were completed.
+7. Any remaining issues.
+
+Keep communication clear, concise and practical.
+
+Do not provide unnecessary explanations for simple changes.
+
+# 20. ENVIRONMENT AND DEPLOYMENT MANAGEMENT
+
+Each project must have a clear deployment process.
+
+- Maintain separate development and production environments.
+- Configure environment variables securely.
+- Verify production builds before deployment.
+- Configure domains and DNS correctly.
+- Use HTTPS.
+- Configure appropriate security headers.
+- Protect administrative routes.
+- Monitor errors where appropriate.
+- Ensure database migrations are managed properly.
+- Maintain backups for important data.
+- Avoid deploying unfinished or unverified changes to production.
+
+Choose Cloudflare, Vercel or other infrastructure based on the project's actual requirements.
+
+Do not assume every project needs the same hosting architecture.
+
+# 21. DOCUMENTATION AND LONG-TERM MAINTENANCE
+
+Keep important technical information documented.
+
+Where appropriate, maintain:
+
+- README.md.
+- UNIVERSAL_RULES.md.
+- AGENTS.md.
+- .env.example.
+- Installation instructions.
+- Deployment instructions.
+- Database schema documentation.
+- API documentation.
+- Important architectural decisions.
+
+Document complicated functionality so another developer can understand and maintain it.
+
+Avoid unnecessary documentation for trivial code.
+
+# 22. PROJECT-SPECIFIC FLEXIBILITY
+
+These master rules establish the default development standards for Universal Stack.
+
+However, each project may have different requirements.
+
+- Do not force unnecessary technologies into a project.
+- Do not create unnecessary folders.
+- Do not introduce Supabase if a database is not required.
+- Do not introduce Stripe if payments are not required.
+- Do not introduce authentication if the website does not need it.
+- Do not build unnecessary backend functionality for a simple static website.
+- Do not overengineer small projects.
+- Adapt architecture to the project's actual size and complexity.
+
+If a project requires a different technical approach, explain the reason before making major architectural decisions.
+
+Project-specific requirements may override these defaults when technically justified, without compromising security, quality or maintainability.
+
+# 23. THE MOST IMPORTANT DEVELOPMENT PRINCIPLE
+
+Build every Universal Stack project as if it will be maintained, expanded and improved over several years.
+
+Prioritise:
+
+1. Clean architecture.
+2. Independent website sections.
+3. Reusable components.
+4. Easy maintenance.
+5. Strong security.
+6. Excellent user experience.
+7. Responsive design.
+8. SEO.
+9. Performance.
+10. Scalability.
+
+Never sacrifice project organisation just to generate code faster.
+
+Never rewrite working code unnecessarily.
+
+Never break unrelated functionality to complete a requested change.
+
+Always think about how another developer will maintain the project in the future.
+
+**FINAL RULE: Build it properly, organise it properly, protect what already works, and make future changes easy.**
+
+---
+
+**UNIVERSAL STACK — MASTER DEVELOPMENT STANDARD**
+
+Apply these rules to every new Universal Stack project and every ongoing development task unless a justified project-specific requirement requires otherwise.
