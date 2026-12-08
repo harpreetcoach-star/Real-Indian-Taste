@@ -41,6 +41,7 @@ type Store = Demo & {
   checkout: (name: string, slot: string, instruction: string) => Promise<string | null>
   updateOrder: (id: string, status: Status, minutes?: number) => void
   updateDish: (dish: Dish) => void
+  removeDish: (id: string) => void
   toggleFavourite: (id: string) => void
   updateSettings: (settings: Partial<Demo['settings']>) => void
   reset: () => void
@@ -179,6 +180,11 @@ export function Provider({ children }: { children: ReactNode }) {
       ...state,
       menu: state.menu.some(dish => dish.id === item.id)
         ? state.menu.map(dish => dish.id === item.id ? item : dish) : [...state.menu, item],
+    })),
+    removeDish: id => commit(state => ({
+      ...state,
+      menu: state.menu.filter(dish => dish.id !== id),
+      favourites: state.favourites.filter(favourite => favourite !== id),
     })),
     toggleFavourite: id => commit(state => ({
       ...state,

@@ -6,6 +6,7 @@ import {
   ArrowUpRight, Bell, CalendarDays, Camera, ChartNoAxesColumn,
   ChefHat, ClipboardList, Clock3, ImagePlus, LayoutDashboard, Pause, Plus,
   RotateCcw, Search, Settings, Store, Tag, Utensils, Users, type LucideIcon,
+  Trash2,
 } from 'lucide-react'
 import { useShop } from './store'
 import { DishList } from './menu'
@@ -201,11 +202,12 @@ function AdminNavigation({ selected, onSelect, count }: {
 }
 
 export function Admin() {
-  const { orders, settings, menu, ready, storageAvailable, reset, updateDish, updateSettings } = useShop()
+  const { orders, settings, menu, ready, storageAvailable, reset, updateDish, removeDish, updateSettings } = useShop()
   const [tab, setTab] = useState('Overview')
   const [status, setStatus] = useState<Status>('Received')
   const [preview, setPreview] = useState<string | null>(null)
   const [edit, setEdit] = useState<Dish | null | undefined>(undefined)
+  const [selectedRemoval, setSelectedRemoval] = useState<Dish | null>(null)
   const [confirm, setConfirm] = useState(false)
   const [query, setQuery] = useState('')
   const [audioState, setAudioState] = useState('Enable sound in this tab to hear new orders.')
@@ -351,7 +353,10 @@ export function Admin() {
               <td><label className="availability-switch"><input type="checkbox" checked={dish.available} aria-label={`${dish.name} available`}
                 onChange={event => updateDish({ ...dish, available: event.target.checked })} /><span><i /></span>
                 <small>{dish.available ? 'Available' : 'Unavailable'}</small></label></td>
-              <td><button className="table-action" onClick={() => setEdit(dish)} aria-label={`Edit ${dish.name}`}>Edit</button></td>
+              <td><div className="menu-row-actions">
+                <button className="table-action" onClick={() => setEdit(dish)} aria-label={`Edit ${dish.name}`}>Edit</button>
+                <button className="table-action danger" onClick={() => setSelectedRemoval(dish)} aria-label={`Remove ${dish.name}`}><Trash2 size={14} />Remove</button>
+              </div></td>
             </tr>)}</tbody>
           </table>{!listedDishes.length && <p className="empty-state">No dishes match your search.</p>}</div>
         </section>}
@@ -433,6 +438,14 @@ export function Admin() {
       <button className="btn green no-print" onClick={() => window.print()}>Print ticket</button>
     </div></Modal>}
     {edit !== undefined && <MenuEditor dish={edit} close={() => setEdit(undefined)} />}
+    {selectedRemoval && <Modal title="Remove dish" close={() => setSelectedRemoval(null)}><div className="pad">
+      <h2>Remove dish?</h2>
+      <p><strong>{selectedRemoval.name}</strong> will be removed from the demo menu. Existing order history keeps its recorded details.</p>
+      <div className="ticket-actions"><button className="btn danger-outline" onClick={() => {
+        removeDish(selectedRemoval.id)
+        setSelectedRemoval(null)
+      }}>Remove dish</button><button className="btn outline" onClick={() => setSelectedRemoval(null)}>Keep dish</button></div>
+    </div></Modal>}
     {confirm && <Modal title="Reset demo" close={() => setConfirm(false)}><div className="pad">
       <h2>Reset demo?</h2><p>This clears demo orders, cart contents, favourites and settings across tabs on this browser.</p>
       <div className="ticket-actions"><button className="btn green" onClick={() => { reset(); setConfirm(false); setStatus('Received') }}>Reset sample data</button>

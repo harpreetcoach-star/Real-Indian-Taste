@@ -441,6 +441,9 @@ progress { accent-color: var(--green); width: 100%; }
 .admin-table .status[data-status='Cancelled'] { background: #fcecea; color: #994e45; }
 .table-action { padding: 5px 8px; border: 1px solid #e1e8e2; border-radius: 5px; background: #fff; color: #345b3e; font-size: .7rem; font-weight: 700; }
 .table-action:hover { background: #f0f5f0; }
+.table-action.danger { display: inline-flex; align-items: center; gap: 4px; border-color: #efdfdc; color: #9a574e; }
+.table-action.danger:hover { background: #fff4f1; }
+.menu-row-actions { display: flex; justify-content: flex-end; gap: 6px; }
 .preview-section { margin-top: 28px; }
 .section-title { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
 .section-title .admin-kicker { margin-bottom: 4px !important; }
