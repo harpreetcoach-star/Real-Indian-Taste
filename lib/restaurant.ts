@@ -17,6 +17,7 @@ export type Dish = {
   desc: string
   price: number
   vegetarian: boolean
+  dietary?: string[]
   image?: string
   available: boolean
   demoPrice?: boolean

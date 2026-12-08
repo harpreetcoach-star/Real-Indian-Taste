@@ -8,12 +8,24 @@ import {
 
 const storageKey = 'real-indian-taste:demo:v1'
 const catalogue = new Map(dishes.map(dish => [dish.id, dish]))
+const weekdays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
+const defaultHours = Object.fromEntries(weekdays.map(day => [day, {
+  open: day === 'Sunday' ? '11:00' : '10:00',
+  close: day === 'Sunday' ? '18:00' : '20:00',
+  closed: false,
+}]))
 const initial = {
   cart: [] as Line[],
   orders: samples,
   menu: dishes,
   favourites: [] as string[],
-  settings: { alerts: true, sound: false, hours: restaurant.hours, profile: 'Alex' },
+  settings: {
+    alerts: true, sound: false, hours: restaurant.hours, profile: 'Alex',
+    hoursSchedule: defaultHours,
+    holidayHours: { enabled: false, date: '', open: '10:00', close: '18:00', closed: false },
+    temporaryClosure: { enabled: false, message: '', until: '' },
+    orderingPaused: false,
+  },
 }
 type Demo = typeof initial
 type Store = Demo & {
@@ -47,7 +59,17 @@ function readDemo(): Demo | null {
       const original = catalogue.get(dish.id)
       return !dish.image && original?.image && dish.name === original.name ? { ...dish, image: original.image } : dish
     })
-    return { ...data, menu: [...saved, ...dishes.filter(dish => !savedIds.has(dish.id))] }
+    return {
+      ...data,
+      menu: [...saved, ...dishes.filter(dish => !savedIds.has(dish.id))],
+      settings: {
+        ...initial.settings,
+        ...data.settings,
+        hoursSchedule: { ...defaultHours, ...data.settings.hoursSchedule },
+        holidayHours: { ...initial.settings.holidayHours, ...data.settings.holidayHours },
+        temporaryClosure: { ...initial.settings.temporaryClosure, ...data.settings.temporaryClosure },
+      },
+    }
   } catch {
     return null
   }
@@ -130,7 +152,8 @@ export function Provider({ children }: { children: ReactNode }) {
     if (!pickupNames.includes(name) || !pickupTimes.includes(slot) || !instructions.includes(instruction)) return null
     let id: string | null = null
     await commit(state => {
-      if (!state.cart.length || state.cart.some(line => !state.menu.find(item => item.id === line.id)?.available)) return state
+      if (state.settings.orderingPaused || !state.cart.length
+        || state.cart.some(line => !state.menu.find(item => item.id === line.id)?.available)) return state
       id = crypto.randomUUID().slice(0, 8).toUpperCase()
       const order: Order = {
         id, name, slot, instruction, status: 'Received', mine: true, created: new Date().toISOString(),

@@ -11,7 +11,7 @@ const pages = {
   contact: { component: Contact, title: 'Visit & contact', description: 'Find the address, opening hours and contact details for Real Indian Taste in Hamilton.' },
   checkout: { component: Checkout, title: 'Pickup checkout demo', description: 'Try a simulated guest pickup at Real Indian Taste.' },
   account: { component: Account, title: 'Customer demo', description: 'Preview pickup tracking, favourites and loyalty at Real Indian Taste.' },
-  admin: { component: Admin, title: 'Kitchen dashboard demo', description: 'Preview pickup operations for Real Indian Taste.' },
+  admin: { component: Admin, title: 'Restaurant management demo', description: 'Manage menu, live orders and opening hours in the Real Indian Taste demo workspace.' },
 }
 type Params = { params: Promise<{ section: string }> }
 

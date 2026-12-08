@@ -1,7 +1,6 @@
 ﻿import type { Metadata, Viewport } from 'next'
 import { Provider } from '@/components/store'
-import { Header, Footer } from '@/components/shell'
-import { Overlays } from '@/components/ordering'
+import { AppFrame } from '@/components/app-frame'
 import { restaurant } from '@/lib/restaurant'
 import '@fontsource-variable/fraunces/wght.css'
 import '@fontsource-variable/fraunces/wght-italic.css'
@@ -29,8 +28,7 @@ export const viewport: Viewport = { themeColor: '#f5eee1', colorScheme: 'light' 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return <html lang="en-NZ"><body>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, '\\u003c') }} />
-    <a className="skip" href="#main">Skip to content</a>
-    <Provider><Header /><main id="main" tabIndex={-1}>{children}</main><Footer /><Overlays /></Provider>
+    <Provider><AppFrame>{children}</AppFrame></Provider>
   </body></html>
 }
 

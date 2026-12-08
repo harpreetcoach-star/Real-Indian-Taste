@@ -96,6 +96,7 @@ export function Checkout() {
   const submitting = useRef(false)
   const done = orders.find(order => order.id === submitted)
   const unavailable = cart.some(line => !menu.find(dish => dish.id === line.id)?.available)
+  const orderingPaused = settings.orderingPaused
   return <section className="wrap section checkout-page">
     <div className="eyebrow">Guest checkout · Demo</div><h1>{done ? 'Order received' : 'Pickup checkout'}</h1>
     {done ? <div className="panel narrow"><p role="status">Demo order #{done.id} is in the kitchen dashboard. {done.slot}.</p>
@@ -127,8 +128,9 @@ export function Checkout() {
           <label>Pickup time<select name="slot">{pickupTimes.map(slot => <option key={slot}>{slot}</option>)}</select></label>
           <label>Kitchen instructions<select name="instruction">{instructions.map(instruction => <option key={instruction}>{instruction}</option>)}</select></label>
           <p className="muted">Sample details stay in this browser. No order or payment is sent.</p>
-          {(unavailable || error) && <p role="alert">Check your bag and remove any unavailable items before continuing.</p>}
-          <button className="btn green" disabled={unavailable}>Place demo order <ArrowRight size={17} /></button>
+          {orderingPaused ? <p role="alert">Online ordering is temporarily paused. Please try again later.</p>
+            : (unavailable || error) && <p role="alert">Check your bag and remove any unavailable items before continuing.</p>}
+          <button className="btn green" disabled={unavailable || orderingPaused}>Place demo order <ArrowRight size={17} /></button>
         </div>
       </form>}
   </section>
