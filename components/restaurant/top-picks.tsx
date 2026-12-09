@@ -11,7 +11,10 @@ export function TopPicks() {
   const period = useRef(0)
   const pausedByInteraction = useRef(false)
   const drag = useRef<{ start: number; offset: number; moved: boolean } | null>(null)
-  const touchPauseUntil = useRef(0)
+  const touching = useRef(false)
+  const manuallyScrolling = useRef(false)
+  const settleTimer = useRef(0)
+  const resumeAt = useRef(0)
   const suppressClick = useRef(false)
   const [playing, setPlaying] = useState(true)
   const [reduced, setReduced] = useState(false)
@@ -27,8 +30,9 @@ export function TopPicks() {
     motion.addEventListener('change', updateMotion)
     const measure = () => {
       const oldPeriod = period.current
-      period.current = second.offsetLeft - first.offsetLeft
+      period.current = second.getBoundingClientRect().left - first.getBoundingClientRect().left
       if (!oldPeriod && period.current) list.scrollLeft = period.current
+      else if (oldPeriod && oldPeriod !== period.current) list.scrollLeft *= period.current / oldPeriod
     }
     measure()
     const resize = new ResizeObserver(measure)
@@ -36,6 +40,7 @@ export function TopPicks() {
     return () => {
       resize.disconnect()
       motion.removeEventListener('change', updateMotion)
+      window.clearTimeout(settleTimer.current)
     }
   }, [])
 
@@ -47,7 +52,7 @@ export function TopPicks() {
     let previous = 0
     let remainder = 0
     function tick(now: number) {
-      if (previous && !pausedByInteraction.current && !drag.current && now >= touchPauseUntil.current && list && period.current) {
+      if (previous && !pausedByInteraction.current && !manuallyScrolling.current && !drag.current && now >= resumeAt.current && list && period.current) {
         remainder += Math.min(now - previous, 40) * 0.031
         const pixels = Math.floor(remainder)
         remainder -= pixels
@@ -63,14 +68,30 @@ export function TopPicks() {
     return () => cancelAnimationFrame(frame)
   }, [playing, reduced])
 
+  function settleScroll() {
+    if (!manuallyScrolling.current || touching.current || drag.current) return
+    window.clearTimeout(settleTimer.current)
+    settleTimer.current = window.setTimeout(() => {
+      const list = track.current
+      const width = period.current
+      if (!list || !width || touching.current || drag.current) return
+      // Move to the matching position in the middle copy after native momentum stops.
+      const left = list.scrollLeft
+      if (left < width - 1) list.scrollLeft = left + width
+      else if (left >= width * 2) list.scrollLeft = left - width
+      manuallyScrolling.current = false
+      resumeAt.current = performance.now() + 750
+    }, 180)
+  }
+
   function move(direction: number) {
     const list = track.current
-    const first = list?.querySelector<HTMLElement>('.pick')
-    if (!list || !first || !period.current) return
-    const width = first.getBoundingClientRect().width + 16
-    if (list.scrollLeft < width) list.scrollLeft += period.current
-    if (list.scrollLeft > period.current * 2 + width) list.scrollLeft -= period.current
+    const cards = list?.querySelector('[data-copy="original"]')?.children
+    if (!list || !cards?.[0] || !cards[1]) return
+    const width = cards[1].getBoundingClientRect().left - cards[0].getBoundingClientRect().left
+    manuallyScrolling.current = true
     list.scrollBy({ left: direction * width, behavior: reduced ? 'instant' : 'smooth' })
+    settleScroll()
   }
 
   function startDrag(event: PointerEvent<HTMLDivElement>) {
@@ -85,8 +106,20 @@ export function TopPicks() {
     const distance = event.clientX - start.start
     if (!start.moved && Math.abs(distance) < 6) return
     start.moved = true
+    manuallyScrolling.current = true
     event.currentTarget.setPointerCapture(event.pointerId)
     event.currentTarget.scrollLeft = start.offset - distance
+  }
+
+  function endDrag() {
+    suppressClick.current = Boolean(drag.current?.moved)
+    drag.current = null
+    settleScroll()
+  }
+
+  function endTouch() {
+    touching.current = false
+    settleScroll()
   }
 
   return <section className="wrap section picks" aria-labelledby="top-picks"
@@ -103,20 +136,22 @@ export function TopPicks() {
       </div>
     </div>
     <div className="pick-track" ref={track}
-      onTouchStart={() => { touchPauseUntil.current = Infinity }}
-      onTouchEnd={() => { touchPauseUntil.current = performance.now() + 1500 }}
-      onTouchCancel={() => { touchPauseUntil.current = performance.now() + 1500 }}
+      onTouchStart={() => { touching.current = true; manuallyScrolling.current = true }}
+      onTouchEnd={event => { if (!event.touches.length) endTouch() }}
+      onTouchCancel={endTouch}
+      onWheel={event => { if (event.deltaX || event.shiftKey) { manuallyScrolling.current = true; settleScroll() } }}
+      onScroll={settleScroll}
       onPointerDown={startDrag} onPointerMove={moveDrag}
-      onPointerUp={() => { suppressClick.current = Boolean(drag.current?.moved); drag.current = null }}
-      onPointerCancel={() => { drag.current = null }}
+      onPointerUp={endDrag} onPointerCancel={endDrag}
       onPointerLeave={() => { if (!drag.current?.moved) drag.current = null }}
       onDragStart={event => event.preventDefault()}
       onClickCapture={event => { if (suppressClick.current) { event.preventDefault(); suppressClick.current = false } }}>
       {['before', 'original', 'after'].map(copy => <ul className="pick-list" data-copy={copy} key={copy} aria-hidden={copy !== 'original' || undefined}>
-        {featuredItems.map(item => <li className="pick" key={item.id}>
+        {featuredItems.map((item, index) => <li className="pick" key={item.id}>
           <Link href={'/menu#' + item.id} tabIndex={copy === 'original' ? undefined : -1}>
             <div className="pick-photo">
-              {item.image ? <Image src={item.image} alt="" width={360} height={260} sizes="(max-width: 600px) 56vw, (max-width: 900px) 34vw, 21vw" /> : <span className="pick-placeholder" aria-hidden="true" />}
+              {item.image ? <Image src={item.image} alt="" width={360} height={260} sizes="(max-width: 600px) 56vw, (max-width: 900px) 34vw, 21vw"
+                loading={index < 2 || index >= featuredItems.length - 2 ? 'eager' : 'lazy'} /> : <span className="pick-placeholder" aria-hidden="true" />}
               {item.id === 'vegetable-samosa-1-pc' && <span className="pick-badge">No. 1 Pick</span>}
             </div>
             <div className="pick-details"><h3>{item.name}</h3><strong>{money(item.cents)}</strong></div>

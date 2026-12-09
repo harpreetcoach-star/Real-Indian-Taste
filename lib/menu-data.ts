@@ -33,7 +33,7 @@ export const menuSections: MenuSection[] = [
     { id: "dahi-bhalla", name: "Dahi Bhalla", category: "street-food", cents: 1099, dietary: "vegetarian", description: "A classic yoghurt-based chaat for a starter or a snack.", descriptionSuggested: true, featured: false, available: true },
     { id: "chaat-papdi-aloo-chaat-plate", name: "Chaat Papdi / Aloo Chaat (plate)", category: "street-food", cents: 1099, dietary: "vegetarian", description: "Choose papdi chaat or potato chaat, served by the plate.", descriptionSuggested: true, featured: false, available: true },
     { id: "aloo-tikki-plate", name: "Aloo Tikki (plate)", category: "street-food", cents: 1099, dietary: "vegetarian", description: "Indian potato patties served by the plate as a starter.", descriptionSuggested: true, featured: false, available: true },
-    { id: "channa-bhatura-puri-plate", name: "Channa Bhatura / Puri (plate)", category: "street-food", cents: 1299, dietary: "vegetarian", description: "Chickpeas with your choice of bhatura or puri bread.", descriptionSuggested: true, featured: false, available: true },
+    { id: "channa-bhatura-puri-plate", name: "Channa Bhatura / Puri (plate)", category: "street-food", cents: 1299, dietary: "vegetarian", description: "Chickpeas with your choice of bhatura or puri bread.", descriptionSuggested: true, image: "/menu-channa-bhature.webp", featured: true, available: true },
     { id: "dahi-puri", name: "Dahi Puri", category: "street-food", cents: 1099, dietary: "vegetarian", description: "Puri shells with yoghurt, served as an Indian street-food snack.", descriptionSuggested: true, featured: false, available: true },
     { id: "amritsari-kulcha-with-channa-masala", name: "Amritsari Kulcha with Channa Masala", category: "street-food", cents: 1599, dietary: "vegetarian", description: "Amritsari flatbread served with a side of chickpea curry.", descriptionSuggested: true, image: "/images/amritsari-kulcha.webp", featured: true, available: true },
     { id: "paneer-kulcha", name: "Paneer Kulcha", category: "street-food", cents: 2099, dietary: "vegetarian", description: "Indian flatbread with paneer, a traditional Indian cottage cheese.", descriptionSuggested: true, featured: false, available: true },
@@ -150,7 +150,7 @@ export const menuSections: MenuSection[] = [
 export const money = (cents: number) => '$' + (cents / 100).toFixed(2)
 
 export const topPicks = [
-  'butter-chicken', 'vegetable-samosa-1-pc', 'channa-samosa-plate', 'amritsari-kulcha-with-channa-masala',
+  'butter-chicken', 'vegetable-samosa-1-pc', 'channa-bhatura-puri-plate', 'channa-samosa-plate', 'amritsari-kulcha-with-channa-masala',
   'punjabi-thali', 'paneer-tikka-6-pcs', 'chicken-biryani', 'pani-puri-6-pcs', 'shahi-paneer', 'lamb-roganjosh',
 ]
 export const featuredItems = topPicks.flatMap(id => menuSections.flatMap(section => section.items).filter(item => item.id === id && item.available && item.featured))

@@ -205,6 +205,37 @@ test('carousel respects reduced motion and exposes manual controls', async ({ pa
   const channaSamosa = region.getByRole('link', { name: /^Channa Samosa/ })
   await expect(channaSamosa).toHaveAttribute('href', '/menu#channa-samosa-plate')
   await expect(channaSamosa).toContainText('$10.99')
+  const channaBhatura = region.getByRole('link', { name: /^Channa Bhatura/ })
+  await expect(channaBhatura).toHaveAttribute('href', '/menu#channa-bhatura-puri-plate')
+  await expect(channaBhatura).toContainText('$12.99')
+  await expect(channaBhatura.locator('img')).toHaveAttribute('src', /menu-channa-bhature\.webp/)
+})
+
+test('mobile carousel preserves its position across both loop seams', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/')
+  const track = page.locator('.pick-track')
+  await track.scrollIntoViewIfNeeded()
+  await expect.poll(() => track.evaluate(row => row.scrollLeft)).toBeGreaterThan(0)
+  const width = await track.evaluate(row => row.children[1].getBoundingClientRect().left - row.children[0].getBoundingClientRect().left)
+  const bounds = (await track.boundingBox())!
+  await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2)
+  for (const [start, movement, destination] of [[width * 2 - 25, 100, width + 75], [width + 25, -100, width * 2 - 75]]) {
+    await track.evaluate((row, left) => { row.scrollLeft = left }, start)
+    await page.mouse.wheel(movement, 0)
+    await expect.poll(async () => Math.abs(await track.evaluate(row => row.scrollLeft) - destination)).toBeLessThan(2)
+  }
+})
+
+test('mobile Call to Order pulses when motion is enabled', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('/')
+  const call = page.locator('.order-call')
+  await expect(call).toHaveCSS('animation-name', 'mobile-order-signal')
+  await expect(call).toHaveAttribute('href', 'tel:+6478471234')
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await expect(call).toHaveCSS('animation-name', 'none')
 })
 
 test('carousel advances and pauses when a control receives focus', async ({ page }) => {
