@@ -2,7 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type MouseEvent, type ReactNode } from 'react'
 import Image from 'next/image'
-import { ChevronLeft, ChevronRight, Search, X } from 'lucide-react'
+import { Search, X } from 'lucide-react'
 import { menuCategories, categoryFragment } from '@/lib/menu-categories'
 import { comboCondition, menuSections, money, type Dietary, type MenuItem } from '@/lib/menu-data'
 import { CategorySidebar } from './category-sidebar'
@@ -87,10 +87,11 @@ export function DigitalMenu({ children }: { children: ReactNode }) {
   const [filter, setFilter] = useState<Filter>('all')
   const [current, setCurrent] = useState('')
   const [sticky, setSticky] = useState(false)
-  const [tileScroll, setTileScroll] = useState({ left: false, right: false })
   const selected = useSyncExternalStore(subscribeToHash, readCategory, () => 'all')
   const photos = useRef<HTMLElement>(null)
-  const toolbar = useRef<HTMLElement>(null)
+  const photoStart = useRef<HTMLDivElement>(null)
+  const photoBar = useRef<HTMLDivElement>(null)
+  const photoProgress = useRef<HTMLDivElement>(null)
   const sidebar = useRef<HTMLElement>(null)
   const layout = useRef<HTMLDivElement>(null)
   const column = useRef<HTMLDivElement>(null)
@@ -115,14 +116,18 @@ export function DigitalMenu({ children }: { children: ReactNode }) {
   const visibleIds = visible.map(category => category.id).join(' ')
   const active = visible.some(category => category.id === current) ? current : visible[0]?.id
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const row = photos.current
-    if (!row) return
+    const progress = photoProgress.current
+    if (!row || !progress) return
     function measure() {
-      if (!row) return
-      const left = row.scrollLeft > 1
-      const right = row.scrollLeft + row.clientWidth < row.scrollWidth - 1
-      setTileScroll(previous => previous.left === left && previous.right === right ? previous : { left, right })
+      if (!row || !progress) return
+      const overflow = row.scrollWidth - row.clientWidth
+      const position = Math.min(overflow, Math.max(0, row.scrollLeft))
+      progress.hidden = !row.clientWidth || overflow <= 1
+      if (progress.hidden) return
+      progress.style.setProperty('--thumb-width', (100 * row.clientWidth / row.scrollWidth) + '%')
+      progress.style.setProperty('--thumb-left', (100 * position / row.scrollWidth) + '%')
     }
     measure()
     const resize = new ResizeObserver(measure)
@@ -132,15 +137,15 @@ export function DigitalMenu({ children }: { children: ReactNode }) {
       resize.disconnect()
       row.removeEventListener('scroll', measure)
     }
-  }, [visibleIds, focused])
+  }, [visibleIds, focused, sticky])
 
   useEffect(() => {
-    const tiles = photos.current
-    const bar = toolbar.current
+    const start = photoStart.current
+    const bar = photoBar.current
     const header = document.querySelector<HTMLElement>('.site-header')
     const grid = layout.current
     const content = column.current
-    if (!tiles || !bar || !header || !grid || !content) return
+    if (!start || !bar || !header || !grid || !content) return
     const sections = visibleIds.split(' ').flatMap(id => {
       const section = document.getElementById(id)
       return section ? [section] : []
@@ -148,11 +153,11 @@ export function DigitalMenu({ children }: { children: ReactNode }) {
     let frame = 0
 
     function measure() {
-      if (!tiles || !bar || !header || !grid) return
+      if (!start || !bar || !header || !grid) return
       const headerBottom = header.getBoundingClientRect().bottom
       grid.style.setProperty('--menu-header-offset', header.offsetHeight + 'px')
       const desktop = window.matchMedia('(min-width: 1024px)').matches
-      const docked = !desktop && tiles.getBoundingClientRect().bottom <= headerBottom + 1
+      const docked = !desktop && start.getBoundingClientRect().top <= headerBottom + 1
       setSticky(docked)
       if (!desktop && !docked) {
         setCurrent(sections[0]?.id ?? '')
@@ -183,7 +188,6 @@ export function DigitalMenu({ children }: { children: ReactNode }) {
     window.addEventListener('scroll', schedule, { passive: true })
     window.addEventListener('resize', schedule)
     const resize = new ResizeObserver(schedule)
-    resize.observe(tiles)
     resize.observe(bar)
     resize.observe(header)
     resize.observe(content)
@@ -196,15 +200,14 @@ export function DigitalMenu({ children }: { children: ReactNode }) {
   }, [visibleIds])
 
   useLayoutEffect(() => {
-    for (const nav of [photos.current, toolbar.current]) {
-      if (nav === photos.current && !focused) continue
-      const link = nav?.querySelector('[aria-current="location"]')
-      if (!nav?.clientWidth || !link) continue
-      const bounds = nav.getBoundingClientRect()
-      const target = link.getBoundingClientRect()
+    const row = photos.current
+    const photo = row?.querySelector('[aria-current="location"]')
+    if (row?.clientWidth && photo) {
+      const bounds = row.getBoundingClientRect()
+      const target = photo.getBoundingClientRect()
       if (target.left < bounds.left || target.right > bounds.right) {
-        nav.scrollTo({
-          left: nav.scrollLeft + target.left - bounds.left - (bounds.width - target.width) / 2,
+        row.scrollTo({
+          left: row.scrollLeft + target.left - bounds.left - (bounds.width - target.width) / 2,
           behavior: 'instant',
         })
       }
@@ -220,7 +223,7 @@ export function DigitalMenu({ children }: { children: ReactNode }) {
         behavior: 'instant',
       })
     }
-  }, [active, focused, sticky])
+  }, [active, focused])
 
   useEffect(() => {
     if (!jumpTo.current || jumpTo.current !== selected) return
@@ -242,13 +245,6 @@ export function DigitalMenu({ children }: { children: ReactNode }) {
     scrollToSection(section)
   }
 
-  function moveTiles(direction: number) {
-    const row = photos.current
-    if (!row) return
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    row.scrollBy({ left: direction * row.clientWidth * .85, behavior: reduced ? 'instant' : 'smooth' })
-  }
-
   const categories = menuCategories.filter(category => matching.some(entry => entry.id === category.id))
   const categoryHref = (id: string) => focused ? categoryFragment(id) : '#' + id
 
@@ -266,23 +262,18 @@ export function DigitalMenu({ children }: { children: ReactNode }) {
         {filtering && <button className="textlink" type="button" onClick={() => { setQuery(''); setFilter('all') }}>Clear filters</button>}
       </div>
     </div>
-    <div className="menu-tile-controls">
-    <button className="iconbutton outline" type="button" aria-label="Scroll category photos left" aria-controls="menu-category-photos" disabled={!tileScroll.left} onClick={() => moveTiles(-1)}><ChevronLeft size={20} aria-hidden="true" /></button>
-    <nav id="menu-category-photos" className="menu-tiles" ref={photos} aria-label="Photographic menu categories">
+    <div className="menu-photo-start" ref={photoStart} hidden={!categories.length} />
+    <div className="menu-photo-bar" ref={photoBar} data-compact={sticky} hidden={!categories.length}>
+    <div className="menu-photo-surface">
+    <nav className="menu-tiles" ref={photos} aria-label="Photographic menu categories">
       {categories.map(({ id, name, image }) => <a key={id} href={categoryHref(id)}
         aria-current={active === id ? 'location' : undefined} onClick={event => chooseCategory(event, id)}>
-        <Image src={image} width={110} height={110} sizes="(max-width: 760px) 80px, 100px" alt="" />
+        <Image src={image} width={72} height={72} sizes="72px" alt="" />
         <span>{name}</span>
       </a>)}
     </nav>
-    <button className="iconbutton outline" type="button" aria-label="Scroll category photos right" aria-controls="menu-category-photos" disabled={!tileScroll.right} onClick={() => moveTiles(1)}><ChevronRight size={20} aria-hidden="true" /></button>
+    <div className="menu-photo-progress" ref={photoProgress} aria-hidden="true" hidden />
     </div>
-    <div className="menu-toolbar">
-      <nav className="category-nav" ref={toolbar} aria-label="Menu categories" inert={!sticky}>
-        {focused && <a className="menu-show-all" href={categoryFragment('all')}>Show All Categories</a>}
-        {categories.map(({ id, name }) => <a key={id} href={categoryHref(id)}
-          aria-current={active === id ? 'location' : undefined} onClick={event => chooseCategory(event, id)}>{name}</a>)}
-      </nav>
     </div>
     <div className="menu-sections">
       <div className="menu-options">

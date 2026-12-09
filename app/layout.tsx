@@ -37,7 +37,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <main id="main" tabIndex={-1}>{children}</main>
     <footer className="footer"><div className="wrap footer-inner">
       <div><Link href="/" className="brand"><span className="brand-mark" aria-hidden="true" /><span>Real Indian Taste<small>SWEETS & TAKEAWAY</small></span></Link><p>Indian street food, curries and sweets in Nawton, Hamilton.</p></div>
-      <div><address>{restaurant.address}</address><p>Open daily · {restaurant.hours}</p><a href={restaurant.tel}>{restaurant.phone}</a><br /><a href={'mailto:' + restaurant.email}>{restaurant.email}</a></div>
       <nav aria-label="Footer navigation">
         <Link href="/menu">Menu</Link><Link href="/takeaway">Indian takeaway</Link>
         <Link href="/indian-sweets">Indian sweets</Link><Link href="/catering">Indian catering</Link>

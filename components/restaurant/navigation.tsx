@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { Menu, Phone, X } from 'lucide-react'
@@ -11,6 +11,20 @@ const links = [['/', 'Home'], ['/menu', 'Menu'], ['/catering', 'Catering'], ['/a
 export function Navigation() {
   const drawer = useRef<HTMLDialogElement>(null)
   const path = usePathname()
+  const [hideOrder, setHideOrder] = useState(false)
+
+  useEffect(() => {
+    const visible = new Set<Element>()
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) visible.add(entry.target)
+        else visible.delete(entry.target)
+      }
+      setHideOrder(visible.size > 0)
+    }, { rootMargin: '-72px 0px 0px' })
+    document.querySelectorAll('.contact-call, .footer').forEach(element => observer.observe(element))
+    return () => observer.disconnect()
+  }, [path])
   const items = links.map(([href, label]) =>
     <Link key={href} href={href} aria-current={href === path ? 'page' : undefined} onClick={() => drawer.current?.close()}>{label}</Link>,
   )
@@ -28,7 +42,7 @@ export function Navigation() {
       <nav aria-label="Mobile navigation">{items}</nav>
       <a href={restaurant.tel} className="btn green"><Phone size={16} /> Call to Order</a>
     </dialog>
-    <a href={restaurant.tel} className="btn green order-call"><Phone size={17} aria-hidden="true" /> Call to Order</a>
+    <a href={restaurant.tel} className="btn green order-call" data-obscured={hideOrder}><Phone size={16} aria-hidden="true" /> Call to Order</a>
   </>
 }
 
