@@ -10,13 +10,14 @@ import './globals.css'
 export const metadata: Metadata = {
   metadataBase: new URL(restaurant.url),
   title: { default: 'Real Indian Taste | Indian Takeaway, Hamilton', template: '%s | Real Indian Taste' },
-  icons: { icon: '/restaurant-mark.svg' },
+  appleWebApp: { title: 'Real Indian Taste' },
   robots: { index: indexable, follow: indexable },
 }
 
 const structuredData = {
   '@context': 'https://schema.org', '@type': 'Restaurant', '@id': restaurant.url + '/#restaurant', name: restaurant.name,
   url: restaurant.url, servesCuisine: 'Indian', telephone: restaurant.internationalPhone,
+  logo: restaurant.url + '/restaurant-mark.svg',
   email: restaurant.email, hasMenu: restaurant.url + '/menu',
   address: { '@type': 'PostalAddress', streetAddress: restaurant.street, addressLocality: 'Hamilton', addressCountry: 'NZ' },
   openingHoursSpecification: {
@@ -27,7 +28,7 @@ const structuredData = {
   },
 }
 
-export const viewport: Viewport = { themeColor: '#f8f4eb', colorScheme: 'light', viewportFit: 'cover' }
+export const viewport: Viewport = { themeColor: '#163a30', colorScheme: 'light', viewportFit: 'cover' }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return <html lang="en-NZ"><body>
