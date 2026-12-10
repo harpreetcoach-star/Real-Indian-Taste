@@ -41,7 +41,7 @@ export function Deals() {
     <div className="section-heading"><p className="eyebrow">Thalis & combo deals</p><h2 id="deals-heading">Great Food. Even Better Value.</h2></div>
     <div className="deal-grid">{combos.map(deal => <article key={deal.id} className="deal">
       {deal.image && <Image src={deal.image} alt="" width={440} height={280} sizes="(max-width: 720px) 90vw, 30vw" />}
-      <div className="deal-copy"><h3>{deal.name}</h3><strong className="deal-price">{money(deal.cents)}</strong><p>{deal.description}</p><a className="textlink deal-call" href={restaurant.tel}><Phone size={14} aria-hidden="true" /> Call to Order</a></div>
+      <div className="deal-copy"><h3>{deal.name}</h3><strong className="deal-price">{money(deal.cents)}</strong><p>{deal.description}</p></div>
     </article>)}</div>
     <p className="combo-condition">{comboCondition}</p>
   </div></section>

@@ -53,9 +53,10 @@ button:disabled { opacity: .55; cursor: default; }
 .skip:focus { transform: none; }
 .site-header { position: sticky; top: 0; z-index: 5; background: var(--paper); border-bottom: 1px solid var(--line); }
 .navrow { min-height: calc(var(--header-height) - 1px); display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
-.brand { display: inline-flex; align-items: center; gap: .65rem; font-family: var(--serif); font-size: clamp(1rem, 2.2vw, 1.45rem); line-height: 1; text-decoration: none; }
+.brand { display: inline-flex; align-items: center; gap: .5rem; font-family: var(--serif); font-size: clamp(1rem, 2.2vw, 1.45rem); line-height: 1; text-decoration: none; }
 .brand small { display: block; margin-top: .38rem; font: 750 .59rem var(--sans); letter-spacing: .14em; }
-.brand-mark { width: 42px; height: 42px; flex: none; background: currentColor; color: var(--bronze); mask: url('/restaurant-mark.svg') center / contain no-repeat; }
+.brand-mark { position: relative; width: 42px; height: 42px; flex: none; color: var(--bronze); }
+.brand-mark::before { content: ''; position: absolute; inset: -9%; background: currentColor; mask: url('/restaurant-mark.svg') center / contain no-repeat; }
 .desktop-nav { display: flex; align-items: center; gap: clamp(.8rem, 2vw, 2rem); }
 .desktop-nav a, .drawer nav a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 650; text-decoration: none; }
 .desktop-nav a:hover, .desktop-nav [aria-current], .drawer [aria-current] { text-decoration: underline; color: var(--bronze); }
@@ -112,7 +113,6 @@ body:has(.drawer[open]) { overflow: hidden; }
 .deal-copy { padding: clamp(1rem, 2.5vw, 2rem); }
 .deal-price { display: block; font-family: var(--serif); font-size: clamp(1.75rem, 2.6vw, 2.4rem); margin: .2rem 0 .5rem; }
 .deal:nth-child(2) .deal-price { color: var(--gold); }
-.deal:nth-child(2) .deal-call:hover { color: var(--gold); }
 .deal p { margin-bottom: .25rem; }
 .combo-condition { font-weight: 800; margin: 1rem 0 0; }
 .category-grid { margin-bottom: .65rem; }

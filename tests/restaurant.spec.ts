@@ -169,6 +169,8 @@ test('exposes telephone links and keyboard-operable mobile navigation', async ({
   await page.goto('/')
   await expect(page.getByRole('region', { name: /Real flavours/ }).getByRole('link', { name: 'Call to Order' }))
     .toHaveAttribute('href', 'tel:+6478471234')
+  await expect(page.getByRole('region', { name: 'Great Food. Even Better Value.' }).getByRole('link', { name: 'Call to Order' }))
+    .toHaveCount(0)
   const navToggle = page.getByRole('button', { name: 'Open navigation' })
   await navToggle.focus()
   await page.keyboard.press('Enter')
