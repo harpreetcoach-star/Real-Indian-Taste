@@ -279,7 +279,7 @@ for (const width of [320, 375, 390, 430, 768, 820, 1024, 1280, 1440, 1920]) {
 test('staging stays noindex and demo routes return 404', async ({ request }) => {
   const home = await request.get('/')
   expect(home.headers()['x-robots-tag']).toBe('noindex, nofollow')
-  expect(await home.text()).toContain('https://realindiantaste.nz')
+  expect(await home.text()).toContain('https://www.realindiantaste.nz')
   for (const route of ['/cart', '/bag', '/checkout', '/payment', '/orders', '/account', '/loyalty', '/admin', '/dashboard', '/kitchen']) {
     expect((await request.get(route)).status()).toBe(404)
   }
@@ -302,7 +302,7 @@ test('local landing pages are linked from the footer and sitemap', async ({ page
     await expect(page.getByRole('heading', { name: heading, exact: true })).toBeVisible()
     await expect(page).toHaveURL(path)
     await page.reload()
-    const canonical = 'https://realindiantaste.nz' + path
+    const canonical = 'https://www.realindiantaste.nz' + path
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', canonical)
     await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /Hamilton|Nawton/)
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, nofollow')

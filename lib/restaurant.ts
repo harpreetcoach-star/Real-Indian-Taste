@@ -1,6 +1,6 @@
 export const restaurant = {
   name: 'Real Indian Taste — Sweets & Takeaway',
-  url: 'https://realindiantaste.nz',
+  url: 'https://www.realindiantaste.nz',
   street: '44 Avalon Drive',
   address: '44 Avalon Drive, Hamilton, New Zealand',
   phone: '07 847 1234',

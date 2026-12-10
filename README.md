@@ -27,7 +27,7 @@ Edit prices in `lib/menu-data.ts` (integer NZD cents) and restaurant details in 
 - Approve the featured picks. Review the eight supplied descriptions and confirm any additional descriptions or dietary claims before publication.
 - Confirm restaurant ownership or usage rights for each existing illustrative image. Replace preview images with approved assets where needed. Review the AI-generated food illustrations under public/images and supply restaurant-owned photos where available.
 - Supply the approved peacock logo and approve the social-share image. The repository currently contains the tandoor mark used in the preview.
-- Approve the final website and its deployment. Keep preview deployments noindex. Set `RESTAURANT_INDEXING=approved` only in the approved production environment before the production build. Canonical URLs and the sitemap use `realindiantaste.nz`.
+- Approve the final website and its deployment. Keep preview deployments noindex. Set `RESTAURANT_INDEXING=approved` only in the approved production environment before the production build. Canonical URLs and the sitemap use `www.realindiantaste.nz`.
 
 Design references were supplied as screenshots. A line-by-line audit against physical printed-menu photographs remains pending.
 
